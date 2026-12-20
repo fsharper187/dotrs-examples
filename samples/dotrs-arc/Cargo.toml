@@ -1,0 +1,36 @@
+[package]
+name = "dotrs-arc"
+version = "0.1.0"
+edition = "2024"
+autotests = false
+
+[[bin]]
+name = "dotrs-arc"
+path = "src/main.rs"
+test = false
+doctest = false
+bench = false
+
+[[test]]
+name = "e2e"
+path = "tests/main.rs"
+harness = false
+
+[profile.dev]
+panic = "abort"
+debug = false
+
+[profile.test]
+debug = false
+
+[profile.release]
+panic = "abort"
+debug = false
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = "symbols"
+
+[dependencies]
+dotrs = { path = "../../../dotrs/crates/dotrs", default-features = false, features = ["standalone-runtime", "fs", "encoding", "process"] }
+dotrs-compression = { path = "../../../dotrs-compression/crates/dotrs-compression" }

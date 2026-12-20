@@ -1,0 +1,72 @@
+# dotrs-examples
+
+[`dotrs`](https://github.com/fsharper187/dotrs)（外部クレート依存ゼロ・`#![no_std]` + `alloc` の Rust 独自標準ライブラリ）および関連拡張ライブラリを用いた、実用サンプルアプリケーション集リポジトリです。
+
+## 設計方針：「1 サンプル ＝ 1 自己完結フォルダ」
+
+閲覧しやすさ・フォルダ単位での再利用性・および将来追加されるサンプル間での Cargo Feature 混線（Feature Unification）防止のため、ルートに単一の Cargo `[workspace]` を配置せず、**各 `samples/<name>/` を完全に独立した自己完結クレート**として管理しています。
+
+- **外部クレート依存ゼロ ＆ `#![no_std]`：** `core` / `alloc` およびローカルの `dotrs` / 関連拡張クレートのみで構築。
+- **`#![forbid(unsafe_code)]`・OS 条件分岐ゼロ・完全 Panic-Free：** サンプル本体・同梱 E2E テスト・計測ランナーの全クレートで遵守。
+- **OS リンク最小化監査：** 各サンプルの実行バイナリ本体に不要な通信・TLS ライブラリ（`ws2_32.dll`, `secur32.dll`, `crypt32.dll`, `ncrypt.dll`, `libssl`, `libcrypto`）がリンクされていないことを 3 環境すべてで機械検証。
+- **フォルダ単体コピー可能：** `samples/<name>/` だけを別ディレクトリへコピーし、`Cargo.toml` のローカル `path` を調整するだけでそのまま単体ビルド・`cargo test` が通ります。
+
+## 収録サンプル一覧
+
+| サンプル | フォルダ | 概要 |
+| :--- | :--- | :--- |
+| **`dotrs-arc`** | [`samples/dotrs-arc`](./samples/dotrs-arc/README.md) | 自己完結型 CLI 統合圧縮・解凍ツール（`.zip` [Stored/Deflate/Zstd・`--legacy-jp`] / `.tar` / `.tar.gz` / `.tar.zst` / `.gz` / `.zst`・NFD 3 モード・FastCover 辞書学習・Zip Slip / クォータ防御・同梱 E2E テスト） |
+
+## ビルド・テスト・監査の実行方法
+
+### ルートから全 3 環境を一括検証（推奨）
+
+Windows (MSVC) および WSL2 上の 2 種類の Linux 環境（`dotrs-debian` [glibc] / `dotrs-alpine` [musl]）の計 3 環境で、サンプル本体ビルド秒数・同梱 E2E テストビルド秒数・テスト実行秒数・ネイティブリンク監査を一括実行します。
+
+```sh
+cargo test-all
+```
+
+### 個別サンプルを単体でビルド・テスト
+
+```sh
+cd samples/dotrs-arc
+cargo build
+cargo test
+```
+
+### フォルダ単位コピーによる再利用手順
+
+1. 利用したい `samples/<name>/` フォルダ（`target/` を除く）を別ディレクトリへ丸ごとコピーします。
+2. コピー先 `Cargo.toml` の `[dependencies]` に記載されたローカル `path`（`dotrs` 等）を配置先に合わせて書き換えます。
+3. コピー先で `cargo build` および `cargo test` を実行します。
+
+詳細は各サンプルの `README.md` を参照してください。
+
+## 関連リポジトリ
+
+- 標準ライブラリ本体：[`dotrs`](https://github.com/fsharper187/dotrs)
+- 日本語 API リファレンス：[`dotrs-doc`](https://github.com/fsharper187/dotrs-doc)
+- `.NET 11` 適合テスト：[`dotrs-conformance`](https://github.com/fsharper187/dotrs-conformance)
+- 統合圧縮・アーカイブライブラリ：[`dotrs-compression`](https://github.com/fsharper187/dotrs-compression)
+- 圧縮ライブラリ適合テスト：[`dotrs-compression-conformance`](https://github.com/fsharper187/dotrs-compression-conformance)
+
+## 開発体制（AI 駆動開発について）
+
+本プロジェクトは、オーナー自身によるアーキテクチャ方針・機能取捨選択・厳格な設計規約および実機テストゲートの統制のもと、以下の AI ツールを用いて構築しています。
+
+- **要件整理・仕様策定・詳細チャンク設計：** Gemini チャット (Carbon High)
+- **ソースコード生成・テスト実装・検証：** Antigravity
+
+## ライセンスと権利帰属方針
+
+本リポジトリのソースコードおよびドキュメントは [MIT License](./LICENSE) の下で公開しています。
+
+## コントリビューション・権利保持に関する方針
+
+本プロジェクトは開発者自身の用途および `dotrs` エコシステムの実証のために構築しているサンプル集であり、サプライチェーン安全性の維持および著作権の単一性（オーナー単独での完全な権利保持、ならびに将来の商用ライセンス提供・権利帰属に関する契約柔軟性）を確保するため、**外部からの Pull Request（コードおよび文書の提供）は受け付けておりません**。
+
+## 免責事項・商標について
+
+- 本プロジェクトは個人の独立した研究開発プロジェクトであり、Microsoft Corporation とは一切関係ありません（提携、承認、後援、支援等を受けたものではありません）。記載されている `.NET`、`C#`、`Windows` 等の名称は、米国 Microsoft Corporation の米国およびその他の国における登録商標または商標です。
+- 本プロジェクトは Google LLC とも提携・承認等の関係にはありません。記載されている `Gemini` および関連ツール名称は Google LLC の商標です。

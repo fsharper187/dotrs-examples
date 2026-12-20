@@ -10,5 +10,10 @@
     "editor.defaultFormatter": "rust-lang.rust-analyzer"
   },
   // #![no_std] バイナリに対して標準テスト用の std チェックを走らせない
-  "rust-analyzer.check.allTargets": false
+  "rust-analyzer.check.allTargets": false,
+  // ルートに単一 [workspace] を置かないため各自己完結クレートをリンク指定する
+  "rust-analyzer.linkedProjects": [
+    "samples/dotrs-arc/Cargo.toml",
+    "tools/runner/Cargo.toml"
+  ]
 }
