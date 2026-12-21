@@ -187,7 +187,11 @@ fn take_opt_value<'a>(
     Ok(val.as_str())
 }
 
-fn split_flag_value<'a>(arg: &'a str, long: &str, short: Option<&str>) -> Option<(&'static str, Option<&'a str>)> {
+fn split_flag_value<'a>(
+    arg: &'a str,
+    long: &str,
+    short: Option<&str>,
+) -> Option<(&'static str, Option<&'a str>)> {
     if arg == long {
         return Some(("long", None));
     }
@@ -315,11 +319,18 @@ fn parse_pack(args: &[String]) -> Result<Command, ArcError> {
         } else if arg == "--legacy-jp" {
             legacy_jp = true;
         } else if let Some((_, inline)) = split_flag_value(arg, "--format", None) {
-            format = Some(parse_format_val(take_opt_value(args, &mut idx, inline, "--format")?)?);
+            format = Some(parse_format_val(take_opt_value(
+                args, &mut idx, inline, "--format",
+            )?)?);
         } else if let Some((_, inline)) = split_flag_value(arg, "--level", Some("-l")) {
-            level = Some(parse_i32_val(take_opt_value(args, &mut idx, inline, "--level")?, "--level")?);
+            level = Some(parse_i32_val(
+                take_opt_value(args, &mut idx, inline, "--level")?,
+                "--level",
+            )?);
         } else if let Some((_, inline)) = split_flag_value(arg, "--method", Some("-m")) {
-            method = Some(parse_method_val(take_opt_value(args, &mut idx, inline, "--method")?)?);
+            method = Some(parse_method_val(take_opt_value(
+                args, &mut idx, inline, "--method",
+            )?)?);
         } else if let Some((_, inline)) = split_flag_value(arg, "--dict", Some("-D")) {
             dict = Some(take_opt_value(args, &mut idx, inline, "--dict")?.to_string());
         } else if arg.starts_with('-') && arg != "-" {
@@ -336,7 +347,9 @@ fn parse_pack(args: &[String]) -> Result<Command, ArcError> {
         .ok_or_else(|| ArcError::cli("pack には出力アーカイブパス <ARCHIVE> が必要です"))?;
     let inputs: Vec<String> = iter.collect();
     if inputs.is_empty() {
-        return Err(ArcError::cli("pack には 1 つ以上の入力パス <INPUTS...> が必要です"));
+        return Err(ArcError::cli(
+            "pack には 1 つ以上の入力パス <INPUTS...> が必要です",
+        ));
     }
 
     Ok(Command::Pack(PackOptions {
@@ -383,7 +396,9 @@ fn parse_unpack(args: &[String]) -> Result<Command, ArcError> {
         } else if let Some((_, inline)) = split_flag_value(arg, "--out", Some("-o")) {
             out_dest = Some(take_opt_value(args, &mut idx, inline, "--out")?.to_string());
         } else if let Some((_, inline)) = split_flag_value(arg, "--format", None) {
-            format = Some(parse_format_val(take_opt_value(args, &mut idx, inline, "--format")?)?);
+            format = Some(parse_format_val(take_opt_value(
+                args, &mut idx, inline, "--format",
+            )?)?);
         } else if let Some((_, inline)) = split_flag_value(arg, "--nfd", None) {
             nfd = parse_nfd_val(take_opt_value(args, &mut idx, inline, "--nfd")?)?;
         } else if let Some((_, inline)) = split_flag_value(arg, "--encoding", None) {
@@ -391,17 +406,30 @@ fn parse_unpack(args: &[String]) -> Result<Command, ArcError> {
         } else if let Some((_, inline)) = split_flag_value(arg, "--dict", Some("-D")) {
             dict = Some(take_opt_value(args, &mut idx, inline, "--dict")?.to_string());
         } else if let Some((_, inline)) = split_flag_value(arg, "--max-size", None) {
-            max_size = Some(parse_u64_val(take_opt_value(args, &mut idx, inline, "--max-size")?, "--max-size")?);
+            max_size = Some(parse_u64_val(
+                take_opt_value(args, &mut idx, inline, "--max-size")?,
+                "--max-size",
+            )?);
         } else if let Some((_, inline)) = split_flag_value(arg, "--max-files", None) {
-            max_files = Some(parse_usize_val(take_opt_value(args, &mut idx, inline, "--max-files")?, "--max-files")?);
+            max_files = Some(parse_usize_val(
+                take_opt_value(args, &mut idx, inline, "--max-files")?,
+                "--max-files",
+            )?);
         } else if let Some((_, inline)) = split_flag_value(arg, "--max-ratio", None) {
-            let ratio = parse_u32_val(take_opt_value(args, &mut idx, inline, "--max-ratio")?, "--max-ratio")?;
+            let ratio = parse_u32_val(
+                take_opt_value(args, &mut idx, inline, "--max-ratio")?,
+                "--max-ratio",
+            )?;
             if ratio == 0 {
-                return Err(ArcError::cli("--max-ratio には 1 以上の整数を指定してください"));
+                return Err(ArcError::cli(
+                    "--max-ratio には 1 以上の整数を指定してください",
+                ));
             }
             max_ratio = Some(ratio);
         } else if arg.starts_with('-') && arg != "-" {
-            return Err(ArcError::cli(format!("unpack の不明なオプションです: {arg}")));
+            return Err(ArcError::cli(format!(
+                "unpack の不明なオプションです: {arg}"
+            )));
         } else {
             positionals.push(arg.clone());
         }
@@ -456,17 +484,19 @@ fn parse_inspect(args: &[String], is_verify: bool) -> Result<Command, ArcError> 
         } else if arg == "-q" || arg == "--quiet" {
             verbosity = Verbosity::Quiet;
         } else if let Some((_, inline)) = split_flag_value(arg, "--format", None) {
-            format = Some(parse_format_val(take_opt_value(args, &mut idx, inline, "--format")?)?);
-        } else if !is_verify
-            && let Some((_, inline)) = split_flag_value(arg, "--nfd", None)
-        {
+            format = Some(parse_format_val(take_opt_value(
+                args, &mut idx, inline, "--format",
+            )?)?);
+        } else if !is_verify && let Some((_, inline)) = split_flag_value(arg, "--nfd", None) {
             nfd = parse_nfd_val(take_opt_value(args, &mut idx, inline, "--nfd")?)?;
         } else if let Some((_, inline)) = split_flag_value(arg, "--encoding", None) {
             encoding = parse_encoding_val(take_opt_value(args, &mut idx, inline, "--encoding")?)?;
         } else if let Some((_, inline)) = split_flag_value(arg, "--dict", Some("-D")) {
             dict = Some(take_opt_value(args, &mut idx, inline, "--dict")?.to_string());
         } else if arg.starts_with('-') && arg != "-" {
-            return Err(ArcError::cli(format!("{cmd_name} の不明なオプションです: {arg}")));
+            return Err(ArcError::cli(format!(
+                "{cmd_name} の不明なオプションです: {arg}"
+            )));
         } else {
             positionals.push(arg.clone());
         }
@@ -528,7 +558,9 @@ fn parse_dict_train(args: &[String]) -> Result<Command, ArcError> {
                 "--max-dict-size",
             )?;
         } else if arg.starts_with('-') && arg != "-" {
-            return Err(ArcError::cli(format!("dict-train の不明なオプションです: {arg}")));
+            return Err(ArcError::cli(format!(
+                "dict-train の不明なオプションです: {arg}"
+            )));
         } else {
             samples.push(arg.clone());
         }

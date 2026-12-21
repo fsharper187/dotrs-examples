@@ -17,7 +17,9 @@ use dotrs::System::Console;
 use dotrs::System::Environment;
 use dotrs::System::IO::{Directory, File, Path, PathBuf};
 
-use crate::wsl::{SampleRunMetrics, format_secs, load_wsl_config, run_local_sample, run_wsl_sample};
+use crate::wsl::{
+    SampleRunMetrics, format_secs, load_wsl_config, run_local_sample, run_wsl_sample,
+};
 
 /// ランナーが巡回検証する 1 サンプルの定義です。
 pub struct SampleSpec {
@@ -97,7 +99,10 @@ fn run_all() -> Result<(), String> {
             ));
             results.push(run_local_sample("Windows MSVC", &repo_root, sample, true)?);
 
-            Console::write_line(&format!("\n=== [Stage 2/3] {} / {} ===", deb_label, sample.name));
+            Console::write_line(&format!(
+                "\n=== [Stage 2/3] {} / {} ===",
+                deb_label, sample.name
+            ));
             results.push(run_wsl_sample(
                 &cfg.primary_distro,
                 &deb_label,
@@ -106,7 +111,10 @@ fn run_all() -> Result<(), String> {
                 sample,
             )?);
 
-            Console::write_line(&format!("\n=== [Stage 3/3] {} / {} ===", alp_label, sample.name));
+            Console::write_line(&format!(
+                "\n=== [Stage 3/3] {} / {} ===",
+                alp_label, sample.name
+            ));
             results.push(run_wsl_sample(
                 &cfg.musl_distro,
                 &alp_label,

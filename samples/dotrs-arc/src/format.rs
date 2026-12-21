@@ -42,7 +42,8 @@ impl ArchiveFormat {
     pub fn from_path(path: &str) -> Option<Self> {
         let name = Path::new(path).file_name().unwrap_or(path);
         // 複合拡張子を単一拡張子より必ず先に判定する
-        if ends_with_ignore_ascii_case(name, ".tar.gz") || ends_with_ignore_ascii_case(name, ".tgz") {
+        if ends_with_ignore_ascii_case(name, ".tar.gz") || ends_with_ignore_ascii_case(name, ".tgz")
+        {
             return Some(Self::TarGz);
         }
         if ends_with_ignore_ascii_case(name, ".tar.zst")
@@ -108,9 +109,7 @@ pub fn ends_with_ignore_ascii_case(haystack: &str, suffix: &str) -> bool {
 
 /// 単一圧縮ファイルの末尾拡張子（`.gz` / `.zst`）を除去した出力ベース名を返します。
 pub fn strip_single_stream_ext(archive_path: &str, fmt: ArchiveFormat) -> String {
-    let base = Path::new(archive_path)
-        .file_name()
-        .unwrap_or("output");
+    let base = Path::new(archive_path).file_name().unwrap_or("output");
     let suffix = match fmt {
         ArchiveFormat::Gz => ".gz",
         ArchiveFormat::Zst => ".zst",
@@ -247,10 +246,14 @@ pub fn same_resolved_path(a: &PathBuf, b: &PathBuf) -> bool {
 
 /// Zstandard 辞書ファイルを読み込んで解析します。
 pub fn load_zstd_dictionary(path: &str) -> Result<ZstdDictionary, ArcError> {
-    let bytes = File::read_all_bytes(path)
-        .map_err(|err| ArcError::runtime(format!("辞書ファイルの読み込みに失敗しました ({path}): {err}")))?;
-    ZstdDictionary::parse(&bytes)
-        .map_err(|err| ArcError::runtime(format!("辞書ファイルの解析に失敗しました ({path}): {err}")))
+    let bytes = File::read_all_bytes(path).map_err(|err| {
+        ArcError::runtime(format!(
+            "辞書ファイルの読み込みに失敗しました ({path}): {err}"
+        ))
+    })?;
+    ZstdDictionary::parse(&bytes).map_err(|err| {
+        ArcError::runtime(format!("辞書ファイルの解析に失敗しました ({path}): {err}"))
+    })
 }
 
 /// `--nfd` モードと macOS シグネチャ有無に応じて表示名を返します。

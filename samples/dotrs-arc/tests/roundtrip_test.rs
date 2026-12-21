@@ -15,7 +15,10 @@ fn build_fixture_tree(root: &PathBuf) -> Result<PathBuf, String> {
         &src.join("sub/deep/notes.txt"),
         &make_patterned_bytes(10_000, 0),
     )?;
-    write_file(&src.join("data/binary.bin"), &make_patterned_bytes(4_096, 37))?;
+    write_file(
+        &src.join("data/binary.bin"),
+        &make_patterned_bytes(4_096, 37),
+    )?;
     Ok(src)
 }
 
@@ -28,7 +31,9 @@ fn verify_archive_roundtrip(
     label: &str,
 ) -> Result<(), String> {
     let archive_path = temp.path().join(archive_name);
-    let out_dir = temp.path().join(format!("out_{}", archive_name.replace('.', "_")));
+    let out_dir = temp
+        .path()
+        .join(format!("out_{}", archive_name.replace('.', "_")));
 
     let mut pack_args = alloc::vec!["pack", archive_path.as_str()];
     for a in extra_pack_args {
@@ -37,14 +42,24 @@ fn verify_archive_roundtrip(
     pack_args.push(src_dir.as_str());
     let _ = require_exit(bin, &pack_args, 0, &format!("{label} pack"))?;
 
-    let list_out = require_exit(bin, &["list", archive_path.as_str()], 0, &format!("{label} list"))?;
+    let list_out = require_exit(
+        bin,
+        &["list", archive_path.as_str()],
+        0,
+        &format!("{label} list"),
+    )?;
     let list_str = String::from_utf8_lossy(&list_out.stdout);
     ensure_true(
         list_str.contains("payload/sub/deep/notes.txt"),
         &format!("{label}: list 出力に想定エントリがありません: {list_str}"),
     )?;
 
-    let _ = require_exit(bin, &["verify", archive_path.as_str()], 0, &format!("{label} verify"))?;
+    let _ = require_exit(
+        bin,
+        &["verify", archive_path.as_str()],
+        0,
+        &format!("{label} verify"),
+    )?;
     let _ = require_exit(
         bin,
         &["unpack", archive_path.as_str(), "-o", out_dir.as_str()],
@@ -61,7 +76,14 @@ pub fn test_all_archive_formats_roundtrip(bin: &PathBuf) -> Result<(), String> {
     let root = temp.path().to_path_buf();
     let src_dir = build_fixture_tree(&root)?;
 
-    verify_archive_roundtrip(bin, &temp, &src_dir, "test_stored.zip", &["-m", "stored"], "ZIP stored")?;
+    verify_archive_roundtrip(
+        bin,
+        &temp,
+        &src_dir,
+        "test_stored.zip",
+        &["-m", "stored"],
+        "ZIP stored",
+    )?;
     verify_archive_roundtrip(
         bin,
         &temp,
@@ -130,13 +152,23 @@ pub fn test_single_stream_formats_roundtrip(bin: &PathBuf) -> Result<(), String>
             0,
             &format!("{label} pack"),
         )?;
-        let list_out = require_exit(bin, &["list", archive.as_str()], 0, &format!("{label} list"))?;
+        let list_out = require_exit(
+            bin,
+            &["list", archive.as_str()],
+            0,
+            &format!("{label} list"),
+        )?;
         let list_str = String::from_utf8_lossy(&list_out.stdout);
         ensure_true(
             list_str.contains("合計: 1 件"),
             &format!("{label}: list 出力に合計件数がありません: {list_str}"),
         )?;
-        let _ = require_exit(bin, &["verify", archive.as_str()], 0, &format!("{label} verify"))?;
+        let _ = require_exit(
+            bin,
+            &["verify", archive.as_str()],
+            0,
+            &format!("{label} verify"),
+        )?;
 
         // 既存ディレクトリ展開時は拡張子除去名で出力される
         let out_dir = temp.path().join(format!("dir_{level}"));
@@ -148,7 +180,11 @@ pub fn test_single_stream_formats_roundtrip(bin: &PathBuf) -> Result<(), String>
             0,
             &format!("{label} unpack dir"),
         )?;
-        check_file_eq(&src_file, &out_dir.join("sample.dat"), &format!("{label} dir 復元"))?;
+        check_file_eq(
+            &src_file,
+            &out_dir.join("sample.dat"),
+            &format!("{label} dir 復元"),
+        )?;
 
         // 明示出力ファイルパス指定
         let out_explicit = temp.path().join(format!("explicit_{level}.bin"));

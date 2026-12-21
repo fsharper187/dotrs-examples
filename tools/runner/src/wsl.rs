@@ -234,7 +234,14 @@ pub fn extract_test_executable(stderr_text: &str, stdout_text: &str) -> Option<S
     None
 }
 
-fn verify_test_output(label: &str, sample_name: &str, stdout_text: &str, stderr_text: &str, exit_code: i32, elapsed_ms: i64) -> Result<usize, String> {
+fn verify_test_output(
+    label: &str,
+    sample_name: &str,
+    stdout_text: &str,
+    stderr_text: &str,
+    exit_code: i32,
+    elapsed_ms: i64,
+) -> Result<usize, String> {
     Console::write(stdout_text);
     if exit_code != 0 {
         return Err(format!(
@@ -422,7 +429,10 @@ pub fn run_local_sample(
     })
 }
 
-fn wsl_run_sh(distro: &str, script: &str) -> Result<dotrs::System::Diagnostics::ProcessOutput, String> {
+fn wsl_run_sh(
+    distro: &str,
+    script: &str,
+) -> Result<dotrs::System::Diagnostics::ProcessOutput, String> {
     ProcessStartInfo::new("wsl.exe")
         .env("WSL_UTF8", "1")
         .arg("-d")

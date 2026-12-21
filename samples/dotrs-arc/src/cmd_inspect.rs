@@ -72,12 +72,8 @@ fn validate_dict_flag(opts: &InspectOptions, fmt: ArchiveFormat) -> Result<(), A
 fn print_rows(rows: &[ListRow], opts: &InspectOptions, is_macos_origin: bool) {
     let mut total_bytes = 0u64;
     for row in rows {
-        let name = format_entry_display_name(
-            &row.raw_name,
-            &row.composed_name,
-            opts.nfd,
-            is_macos_origin,
-        );
+        let name =
+            format_entry_display_name(&row.raw_name, &row.composed_name, opts.nfd, is_macos_origin);
         if opts.verbosity != Verbosity::Quiet {
             Console::write_line(&format!(
                 "{:<4} {:>12} {:<8} {}",
@@ -280,7 +276,11 @@ fn verify_tar_stream(
         count = count.saturating_add(1);
         total_bytes = total_bytes.saturating_add(entry.length());
         if opts.verbosity == Verbosity::Verbose {
-            Console::write_line(&format!("  OK {} ({} バイト)", entry.name(), entry.length()));
+            Console::write_line(&format!(
+                "  OK {} ({} バイト)",
+                entry.name(),
+                entry.length()
+            ));
         }
     }
     Ok((count, total_bytes))
@@ -325,7 +325,10 @@ fn verify_tar_family(opts: &InspectOptions, fmt: ArchiveFormat) -> Result<(usize
     }
 }
 
-fn verify_single_stream(opts: &InspectOptions, fmt: ArchiveFormat) -> Result<(usize, u64), ArcError> {
+fn verify_single_stream(
+    opts: &InspectOptions,
+    fmt: ArchiveFormat,
+) -> Result<(usize, u64), ArcError> {
     let dict = match &opts.dict {
         Some(path) => Some(load_zstd_dictionary(path)?),
         None => None,

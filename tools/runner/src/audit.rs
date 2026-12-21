@@ -114,9 +114,7 @@ pub fn parse_coff_imports(output: &str) -> Vec<String> {
             in_import_block = false;
             continue;
         }
-        if in_import_block
-            && let Some(rest) = line.strip_prefix("Name:")
-        {
+        if in_import_block && let Some(rest) = line.strip_prefix("Name:") {
             let name = rest.trim();
             if !name.is_empty() && !libs.iter().any(|existing| existing == name) {
                 libs.push(String::from(name));

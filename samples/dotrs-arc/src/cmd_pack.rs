@@ -30,7 +30,10 @@ struct InputItem {
     modified: Option<UtcDateTime>,
 }
 
-fn validate_pack_options(opts: &PackOptions, fmt: ArchiveFormat) -> Result<CompressionLevel, ArcError> {
+fn validate_pack_options(
+    opts: &PackOptions,
+    fmt: ArchiveFormat,
+) -> Result<CompressionLevel, ArcError> {
     if opts.method.is_some() && fmt != ArchiveFormat::Zip {
         return Err(ArcError::cli(format!(
             "-m/--method オプションは .zip 形式でのみ指定できます（指定形式: {}）",
@@ -53,7 +56,9 @@ fn validate_pack_options(opts: &PackOptions, fmt: ArchiveFormat) -> Result<Compr
     let zip_method = opts.method.unwrap_or(ZipCompressionMethod::Deflate);
     let level = match (fmt, zip_method, opts.level) {
         (ArchiveFormat::Tar, _, Some(_)) => {
-            return Err(ArcError::cli("無圧縮 .tar 形式では -l/--level を指定できません"));
+            return Err(ArcError::cli(
+                "無圧縮 .tar 形式では -l/--level を指定できません",
+            ));
         }
         (ArchiveFormat::Zip, ZipCompressionMethod::Stored, Some(0)) => {
             CompressionLevel::NoCompression
@@ -98,7 +103,11 @@ fn validate_pack_options(opts: &PackOptions, fmt: ArchiveFormat) -> Result<Compr
     Ok(level)
 }
 
-fn build_rel_name(entry_path: Path<'_>, root_path: Path<'_>, base_name: Option<&str>) -> Option<String> {
+fn build_rel_name(
+    entry_path: Path<'_>,
+    root_path: Path<'_>,
+    base_name: Option<&str>,
+) -> Option<String> {
     let rel_buf;
     let rel = match entry_path.strip_prefix(root_path) {
         Some(r) => r,
@@ -197,7 +206,11 @@ fn collect_inputs(
                     archive_path: rel_name,
                     is_dir: entry_meta.is_dir(),
                     is_readonly: entry_meta.is_readonly(),
-                    len: if entry_meta.is_file() { entry_meta.len() } else { 0 },
+                    len: if entry_meta.is_file() {
+                        entry_meta.len()
+                    } else {
+                        0
+                    },
                     modified: entry_meta.modified(),
                 });
             }
@@ -207,9 +220,9 @@ fn collect_inputs(
                     "出力アーカイブ自身を入力ファイルとして指定することはできません",
                 ));
             }
-            let base = Path::new(raw)
-                .file_name()
-                .ok_or_else(|| ArcError::runtime(format!("入力ファイル名を抽出できません: {raw}")))?;
+            let base = Path::new(raw).file_name().ok_or_else(|| {
+                ArcError::runtime(format!("入力ファイル名を抽出できません: {raw}"))
+            })?;
             let rel_name = String::from(base);
             if !seen_names.insert(rel_name.clone()) {
                 return Err(ArcError::runtime(format!(
@@ -256,7 +269,11 @@ fn copy_file_to_writer(path: &PathBuf, writer: &mut dyn Write) -> Result<(), Arc
     Ok(())
 }
 
-fn pack_zip(opts: &PackOptions, items: &[InputItem], level: CompressionLevel) -> Result<(), ArcError> {
+fn pack_zip(
+    opts: &PackOptions,
+    items: &[InputItem],
+    level: CompressionLevel,
+) -> Result<(), ArcError> {
     let out_file = File::create(&opts.archive)?;
     let buffered = BufWriter::new(out_file);
     let text_encoding = if opts.legacy_jp {
@@ -314,7 +331,8 @@ fn write_tar_items(
             Console::write_line(&format!("  + {}", item.archive_path));
         }
         if item.is_dir {
-            let mut entry = TarEntry::new(TarEntryType::Directory, format!("{}/", item.archive_path))?;
+            let mut entry =
+                TarEntry::new(TarEntryType::Directory, format!("{}/", item.archive_path))?;
             entry.set_mode(0o755);
             entry.set_modified_time(item.modified);
             writer.write_entry(&entry)?;
@@ -359,7 +377,9 @@ fn pack_tar_family(
         }
         ArchiveFormat::TarZst => {
             let mut zst = match dict {
-                Some(d) => ZstandardStream::with_dictionary(buffered, CompressionMode::Compress, level, d),
+                Some(d) => {
+                    ZstandardStream::with_dictionary(buffered, CompressionMode::Compress, level, d)
+                }
                 None => ZstandardStream::with_level(buffered, level),
             };
             write_tar_items(&mut zst, items, opts.verbosity)?;
@@ -402,7 +422,9 @@ fn pack_single_stream(
         }
         ArchiveFormat::Zst => {
             let mut zst = match dict {
-                Some(d) => ZstandardStream::with_dictionary(buffered, CompressionMode::Compress, level, d),
+                Some(d) => {
+                    ZstandardStream::with_dictionary(buffered, CompressionMode::Compress, level, d)
+                }
                 None => ZstandardStream::with_level(buffered, level),
             };
             copy_file_to_writer(&item.disk_path, &mut zst)?;

@@ -6,18 +6,14 @@ use dotrs::System::IO::{Directory, File, Path, PathBuf};
 use dotrs_compression::System::IO::Compression::ZstdDictionary;
 
 use crate::cli::{ArcError, DictTrainOptions, Verbosity};
-use crate::format::{
-    ensure_output_file_writable, resolve_logical_target_path, same_resolved_path,
-};
+use crate::format::{ensure_output_file_writable, resolve_logical_target_path, same_resolved_path};
 
-fn collect_sample_files(
-    samples: &[String],
-    out_abs: &PathBuf,
-) -> Result<Vec<PathBuf>, ArcError> {
+fn collect_sample_files(samples: &[String], out_abs: &PathBuf) -> Result<Vec<PathBuf>, ArcError> {
     let mut files: Vec<PathBuf> = Vec::new();
     for raw in samples {
-        let meta = File::symlink_metadata(raw)
-            .map_err(|err| ArcError::runtime(format!("サンプルパスを参照できません ({raw}): {err}")))?;
+        let meta = File::symlink_metadata(raw).map_err(|err| {
+            ArcError::runtime(format!("サンプルパスを参照できません ({raw}): {err}"))
+        })?;
         if meta.is_symlink() {
             continue;
         }

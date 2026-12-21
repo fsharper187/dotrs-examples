@@ -104,9 +104,7 @@ fn e2e_main() -> i32 {
         &mut failed,
     );
 
-    Console::write_line(&format!(
-        "E2E 集計: PASS={passed}, FAIL={failed}"
-    ));
+    Console::write_line(&format!("E2E 集計: PASS={passed}, FAIL={failed}"));
     if failed > 0 { 1 } else { 0 }
 }
 

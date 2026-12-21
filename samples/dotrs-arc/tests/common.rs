@@ -78,11 +78,7 @@ pub fn require_exit(
 }
 
 pub fn ensure_true(cond: bool, msg: &str) -> Result<(), String> {
-    if cond {
-        Ok(())
-    } else {
-        Err(String::from(msg))
-    }
+    if cond { Ok(()) } else { Err(String::from(msg)) }
 }
 
 pub fn write_file(path: &PathBuf, bytes: &[u8]) -> Result<(), String> {
@@ -91,14 +87,19 @@ pub fn write_file(path: &PathBuf, bytes: &[u8]) -> Result<(), String> {
     {
         Directory::create_all(parent).map_err(|e| format!("ディレクトリ作成失敗: {e}"))?;
     }
-    File::write_all_bytes(path, bytes).map_err(|e| format!("ファイル作成失敗 ({}): {e}", path.as_str()))
+    File::write_all_bytes(path, bytes)
+        .map_err(|e| format!("ファイル作成失敗 ({}): {e}", path.as_str()))
 }
 
 pub fn read_file(path: &PathBuf) -> Result<Vec<u8>, String> {
     File::read_all_bytes(path).map_err(|e| format!("ファイル読込失敗 ({}): {e}", path.as_str()))
 }
 
-pub fn check_file_eq(expected_path: &PathBuf, actual_path: &PathBuf, label: &str) -> Result<(), String> {
+pub fn check_file_eq(
+    expected_path: &PathBuf,
+    actual_path: &PathBuf,
+    label: &str,
+) -> Result<(), String> {
     let expected = read_file(expected_path)?;
     let actual = read_file(actual_path)?;
     if expected != actual {
@@ -132,7 +133,11 @@ pub fn collect_rel_files(dir: &PathBuf) -> Result<Vec<(String, Vec<u8>)>, String
     Ok(out)
 }
 
-pub fn check_dir_eq(expected_dir: &PathBuf, actual_dir: &PathBuf, label: &str) -> Result<(), String> {
+pub fn check_dir_eq(
+    expected_dir: &PathBuf,
+    actual_dir: &PathBuf,
+    label: &str,
+) -> Result<(), String> {
     let exp = collect_rel_files(expected_dir)?;
     let act = collect_rel_files(actual_dir)?;
     if exp.len() != act.len() {

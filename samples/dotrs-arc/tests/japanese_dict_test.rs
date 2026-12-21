@@ -117,8 +117,14 @@ fn verify_legacy_jp_binary_structure(zip_bytes: &[u8], entry_utf8: &str) -> Resu
         break;
     }
 
-    ensure_true(found_lfh, "LFH に CP932 形式の日本語エントリが見つかりません")?;
-    ensure_true(found_cdh, "CDH に CP932 形式の日本語エントリが見つかりません")?;
+    ensure_true(
+        found_lfh,
+        "LFH に CP932 形式の日本語エントリが見つかりません",
+    )?;
+    ensure_true(
+        found_cdh,
+        "CDH に CP932 形式の日本語エントリが見つかりません",
+    )?;
     Ok(())
 }
 
@@ -131,8 +137,15 @@ pub fn test_japanese_paths_and_legacy_jp(bin: &PathBuf) -> Result<(), String> {
     // 通常 ZIP / TAR / TAR.ZST PAX 往復
     for ext in [".zip", ".tar", ".tar.zst"] {
         let arc = temp.path().join(format!("jp{ext}"));
-        let out_dir = temp.path().join(format!("jp_out_{}", ext.replace('.', "_")));
-        let _ = require_exit(bin, &["pack", arc.as_str(), src_dir.as_str()], 0, "日本語 pack")?;
+        let out_dir = temp
+            .path()
+            .join(format!("jp_out_{}", ext.replace('.', "_")));
+        let _ = require_exit(
+            bin,
+            &["pack", arc.as_str(), src_dir.as_str()],
+            0,
+            "日本語 pack",
+        )?;
         let _ = require_exit(bin, &["verify", arc.as_str()], 0, "日本語 verify")?;
         let _ = require_exit(
             bin,
@@ -140,7 +153,11 @@ pub fn test_japanese_paths_and_legacy_jp(bin: &PathBuf) -> Result<(), String> {
             0,
             "日本語 unpack",
         )?;
-        check_dir_eq(&src_dir, &out_dir.join("日本語資料"), &format!("日本語往復 {ext}"))?;
+        check_dir_eq(
+            &src_dir,
+            &out_dir.join("日本語資料"),
+            &format!("日本語往復 {ext}"),
+        )?;
     }
 
     // --legacy-jp バイナリ構造検証と復元
@@ -184,7 +201,10 @@ pub fn test_nfd_three_modes(bin: &PathBuf) -> Result<(), String> {
     let zip_macos = temp.path().join("macos_nfd.zip");
     create_single_zip_with_names(
         &zip_macos,
-        &[("__MACOSX/._meta", b"m".as_slice()), (nfd_name, payload.as_slice())],
+        &[
+            ("__MACOSX/._meta", b"m".as_slice()),
+            (nfd_name, payload.as_slice()),
+        ],
     )?;
 
     // list モード検証
@@ -225,7 +245,14 @@ pub fn test_nfd_three_modes(bin: &PathBuf) -> Result<(), String> {
     let out_pres = temp.path().join("out_pres");
     let _ = require_exit(
         bin,
-        &["unpack", "--nfd", "preserve", zip_plain.as_str(), "-o", out_pres.as_str()],
+        &[
+            "unpack",
+            "--nfd",
+            "preserve",
+            zip_plain.as_str(),
+            "-o",
+            out_pres.as_str(),
+        ],
         0,
         "unpack preserve",
     )?;
@@ -238,7 +265,14 @@ pub fn test_nfd_three_modes(bin: &PathBuf) -> Result<(), String> {
     let out_comp = temp.path().join("out_comp");
     let _ = require_exit(
         bin,
-        &["unpack", "--nfd", "compose", zip_plain.as_str(), "-o", out_comp.as_str()],
+        &[
+            "unpack",
+            "--nfd",
+            "compose",
+            zip_plain.as_str(),
+            "-o",
+            out_comp.as_str(),
+        ],
         0,
         "unpack compose",
     )?;
@@ -251,7 +285,14 @@ pub fn test_nfd_three_modes(bin: &PathBuf) -> Result<(), String> {
     let out_auto_plain = temp.path().join("out_auto_plain");
     let _ = require_exit(
         bin,
-        &["unpack", "--nfd", "auto", zip_plain.as_str(), "-o", out_auto_plain.as_str()],
+        &[
+            "unpack",
+            "--nfd",
+            "auto",
+            zip_plain.as_str(),
+            "-o",
+            out_auto_plain.as_str(),
+        ],
         0,
         "unpack auto plain",
     )?;
@@ -263,13 +304,23 @@ pub fn test_nfd_three_modes(bin: &PathBuf) -> Result<(), String> {
     let auto_plain_names = read_dir_names(&out_auto_plain.as_path())?;
     ensure_true(
         auto_plain_names == alloc::vec![String::from(expected_plain_auto)],
-        &format!("unpack --nfd auto (plain) ファイル名不一致: {:?}", auto_plain_names),
+        &format!(
+            "unpack --nfd auto (plain) ファイル名不一致: {:?}",
+            auto_plain_names
+        ),
     )?;
 
     let out_auto_mac = temp.path().join("out_auto_mac");
     let _ = require_exit(
         bin,
-        &["unpack", "--nfd", "auto", zip_macos.as_str(), "-o", out_auto_mac.as_str()],
+        &[
+            "unpack",
+            "--nfd",
+            "auto",
+            zip_macos.as_str(),
+            "-o",
+            out_auto_mac.as_str(),
+        ],
         0,
         "unpack auto macos",
     )?;
@@ -307,7 +358,10 @@ pub fn test_fastcover_dict_train_e2e(bin: &PathBuf) -> Result<(), String> {
             content.push_str(s);
         }
         content.push_str("\"}");
-        write_file(&corpus.join(format!("sample_{i:02}.json")), content.as_bytes())?;
+        write_file(
+            &corpus.join(format!("sample_{i:02}.json")),
+            content.as_bytes(),
+        )?;
     }
 
     let dict_path = temp.path().join("trained.dict");
@@ -339,7 +393,13 @@ pub fn test_fastcover_dict_train_e2e(bin: &PathBuf) -> Result<(), String> {
     let zst_arc = temp.path().join("with_dict.zst");
     let _ = require_exit(
         bin,
-        &["pack", zst_arc.as_str(), "-D", dict_path.as_str(), target.as_str()],
+        &[
+            "pack",
+            zst_arc.as_str(),
+            "-D",
+            dict_path.as_str(),
+            target.as_str(),
+        ],
         0,
         "辞書付き .zst pack",
     )?;
