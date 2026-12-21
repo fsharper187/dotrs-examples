@@ -1,6 +1,6 @@
 # dotrs-arc
 
-`dotrs` と `dotrs-compression` だけで構築された、**外部クレート依存ゼロ・`#![no_std]`・`#![forbid(unsafe_code)]`・Panic-Free・非通信最小リンク**の自己完結型コマンドライン統合圧縮・解凍プログラムです。
+`dotrs` v1.2（`compression` Feature を含む非通信最小構成）単一依存だけで構築された、**外部クレート依存ゼロ・`#![no_std]`・`#![forbid(unsafe_code)]`・Panic-Free・非通信最小リンク**の自己完結型コマンドライン統合圧縮・解凍プログラムです。
 
 Windows（MSVC）および Linux（Debian `glibc` / Alpine `musl`）の 3 環境で動作し、`ws2_32.dll` / `secur32.dll` / `crypt32.dll` / `ncrypt.dll` / `libssl` / `libcrypto` などの通信・TLS ライブラリを一切リンクしません。
 
@@ -100,12 +100,11 @@ dotrs-arc unpack item.json.zst -D sample.dict -o item.restored.json
 本フォルダはルートワークスペースに依存しない完全自己完結構成（`Cargo.toml` + `.cargo/config.toml` + `src/` + `tests/`）になっています。
 
 1. `samples/dotrs-arc` フォルダを任意の別ディレクトリへ丸ごとコピーします（`target/` や `Cargo.lock` はコピー不要）。
-2. コピー先にある `Cargo.toml` の `[dependencies]` 内にある以下 2 行の `path` を、配置先の `dotrs` / `dotrs-compression` への相対パスまたは絶対パスへ書き換えます。
+2. コピー先にある `Cargo.toml` の `[dependencies]` 内にある以下 1 行の `path` を、配置先の `dotrs` への相対パスまたは絶対パスへ書き換えます。
 
    ```toml
    [dependencies]
-   dotrs = { path = "<dotrs の配置パス>/crates/dotrs", default-features = false, features = ["standalone-runtime", "fs", "encoding", "process"] }
-   dotrs-compression = { path = "<dotrs-compression の配置パス>/crates/dotrs-compression" }
+   dotrs = { path = "<dotrs の配置パス>/crates/dotrs", default-features = false, features = ["standalone-runtime", "fs", "encoding", "process", "compression"] }
    ```
 
 3. コピー先ディレクトリで以下を実行すると、他ファイルを一切追加せずに単体ビルド・同梱 E2E テスト全件を実行できます。

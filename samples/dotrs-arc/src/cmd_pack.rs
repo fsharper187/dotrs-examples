@@ -3,15 +3,15 @@ use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 use dotrs::System::Console;
+use dotrs::System::Formats::Tar::{TarEntry, TarEntryType, TarFormat, TarWriter};
+use dotrs::System::IO::Compression::{
+    CompressionLevel, CompressionMode, GZipHeader, GZipStream, ZipArchive, ZipCompressionMethod,
+    ZipEntryOptions, ZipOpenOptions, ZipTextEncoding, ZstandardStream,
+};
 use dotrs::System::IO::{
     BufWriter, Directory, File, IoErrorKind, Path, PathBuf, PathComponent, Read, Write,
 };
 use dotrs::System::UtcDateTime;
-use dotrs_compression::System::Formats::Tar::{TarEntry, TarEntryType, TarFormat, TarWriter};
-use dotrs_compression::System::IO::Compression::{
-    CompressionLevel, CompressionMode, GZipHeader, GZipStream, ZipArchive, ZipCompressionMethod,
-    ZipEntryOptions, ZipOpenOptions, ZipTextEncoding, ZstandardStream,
-};
 
 use crate::cli::{ArcError, PackOptions, Verbosity};
 use crate::format::{

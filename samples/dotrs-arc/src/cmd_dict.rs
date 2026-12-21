@@ -2,8 +2,8 @@ use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 use dotrs::System::Console;
+use dotrs::System::IO::Compression::ZstdDictionary;
 use dotrs::System::IO::{Directory, File, Path, PathBuf};
-use dotrs_compression::System::IO::Compression::ZstdDictionary;
 
 use crate::cli::{ArcError, DictTrainOptions, Verbosity};
 use crate::format::{ensure_output_file_writable, resolve_logical_target_path, same_resolved_path};

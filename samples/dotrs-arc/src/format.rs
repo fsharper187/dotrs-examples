@@ -2,8 +2,8 @@ use alloc::format;
 use alloc::string::String;
 use alloc::vec::Vec;
 use dotrs::System::Environment;
+use dotrs::System::IO::Compression::{UnicodeNameNormalization, ZstdDictionary};
 use dotrs::System::IO::{File, Path, PathBuf};
-use dotrs_compression::System::IO::Compression::{UnicodeNameNormalization, ZstdDictionary};
 
 use crate::cli::ArcError;
 

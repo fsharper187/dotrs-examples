@@ -32,5 +32,4 @@ codegen-units = 1
 strip = "symbols"
 
 [dependencies]
-dotrs = { path = "../../../dotrs/crates/dotrs", default-features = false, features = ["standalone-runtime", "fs", "encoding", "process"] }
-dotrs-compression = { path = "../../../dotrs-compression/crates/dotrs-compression" }
+dotrs = { path = "../../../dotrs/crates/dotrs", default-features = false, features = ["standalone-runtime", "fs", "encoding", "process", "compression"] }

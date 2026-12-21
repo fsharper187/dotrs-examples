@@ -1,12 +1,12 @@
 # dotrs-examples
 
-[`dotrs`](https://github.com/fsharper187/dotrs)（外部クレート依存ゼロ・`#![no_std]` + `alloc` の Rust 独自標準ライブラリ）および関連拡張ライブラリを用いた、実用サンプルアプリケーション集リポジトリです。
+[`dotrs`](https://github.com/fsharper187/dotrs) v1.2（外部クレート依存ゼロ・`#![no_std]` + `alloc` の Rust 独自標準ライブラリ）を用いた、実用サンプルアプリケーション集リポジトリです。
 
 ## 設計方針：「1 サンプル ＝ 1 自己完結フォルダ」
 
 閲覧しやすさ・フォルダ単位での再利用性・および将来追加されるサンプル間での Cargo Feature 混線（Feature Unification）防止のため、ルートに単一の Cargo `[workspace]` を配置せず、**各 `samples/<name>/` を完全に独立した自己完結クレート**として管理しています。
 
-- **外部クレート依存ゼロ ＆ `#![no_std]`：** `core` / `alloc` およびローカルの `dotrs` / 関連拡張クレートのみで構築。
+- **外部クレート依存ゼロ ＆ `#![no_std]`：** `core` / `alloc` およびローカルの `dotrs` v1.2 単一依存のみで構築。
 - **`#![forbid(unsafe_code)]`・OS 条件分岐ゼロ・完全 Panic-Free：** サンプル本体・同梱 E2E テスト・計測ランナーの全クレートで遵守。
 - **OS リンク最小化監査：** 各サンプルの実行バイナリ本体に不要な通信・TLS ライブラリ（`ws2_32.dll`, `secur32.dll`, `crypt32.dll`, `ncrypt.dll`, `libssl`, `libcrypto`）がリンクされていないことを 3 環境すべてで機械検証。
 - **フォルダ単体コピー可能：** `samples/<name>/` だけを別ディレクトリへコピーし、`Cargo.toml` のローカル `path` を調整するだけでそのまま単体ビルド・`cargo test` が通ります。
@@ -38,7 +38,7 @@ cargo test
 ### フォルダ単位コピーによる再利用手順
 
 1. 利用したい `samples/<name>/` フォルダ（`target/` を除く）を別ディレクトリへ丸ごとコピーします。
-2. コピー先 `Cargo.toml` の `[dependencies]` に記載されたローカル `path`（`dotrs` 等）を配置先に合わせて書き換えます。
+2. コピー先 `Cargo.toml` の `[dependencies]` に記載されたローカル `path`（`dotrs`）を配置先に合わせて書き換えます。
 3. コピー先で `cargo build` および `cargo test` を実行します。
 
 詳細は各サンプルの `README.md` を参照してください。
@@ -48,8 +48,6 @@ cargo test
 - 標準ライブラリ本体：[`dotrs`](https://github.com/fsharper187/dotrs)
 - 日本語 API リファレンス：[`dotrs-doc`](https://github.com/fsharper187/dotrs-doc)
 - `.NET 11` 適合テスト：[`dotrs-conformance`](https://github.com/fsharper187/dotrs-conformance)
-- 統合圧縮・アーカイブライブラリ：[`dotrs-compression`](https://github.com/fsharper187/dotrs-compression)
-- 圧縮ライブラリ適合テスト：[`dotrs-compression-conformance`](https://github.com/fsharper187/dotrs-compression-conformance)
 
 ## 開発体制（AI 駆動開発について）
 

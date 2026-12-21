@@ -2,12 +2,12 @@ use alloc::format;
 use alloc::string::String;
 use dotrs::System::Console;
 use dotrs::System::Environment;
-use dotrs::System::IO::{Directory, File, IoErrorKind, Path, PathBuf, Read, TempDirectory, Write};
-use dotrs_compression::System::Formats::Tar::TarFile;
-use dotrs_compression::System::IO::Compression::{
+use dotrs::System::Formats::Tar::TarFile;
+use dotrs::System::IO::Compression::{
     ArchiveQuota, CompressionLevel, CompressionMode, ExtractOptions, GZipStream, SymlinkPolicy,
     UnicodeNameNormalization, ZipFile, ZstandardStream,
 };
+use dotrs::System::IO::{Directory, File, IoErrorKind, Path, PathBuf, Read, TempDirectory, Write};
 
 use crate::cli::{ArcError, UnpackOptions, Verbosity};
 use crate::format::{

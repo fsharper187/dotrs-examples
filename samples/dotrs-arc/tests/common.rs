@@ -3,10 +3,10 @@ use alloc::string::String;
 use alloc::vec::Vec;
 use dotrs::System::Diagnostics::{ProcessOutput, ProcessStartInfo, Stdio};
 use dotrs::System::Environment;
-use dotrs::System::IO::{Directory, File, Path, PathBuf, Write};
-use dotrs_compression::System::IO::Compression::{
+use dotrs::System::IO::Compression::{
     CompressionLevel, ZipArchive, ZipCompressionMethod, ZipEntryOptions,
 };
+use dotrs::System::IO::{Directory, File, Path, PathBuf, Write};
 
 pub fn resolve_arc_binary() -> Result<PathBuf, String> {
     if let Some(val) = Environment::get_var("DOTRS_ARC_BIN")

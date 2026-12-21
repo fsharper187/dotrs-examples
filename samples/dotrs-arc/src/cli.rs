@@ -2,10 +2,10 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 use dotrs::System::Environment;
-use dotrs::System::IO::IoError;
-use dotrs_compression::System::IO::Compression::{
+use dotrs::System::IO::Compression::{
     CompressionError, FilenameEncoding, UnicodeNameNormalization, ZipCompressionMethod,
 };
+use dotrs::System::IO::IoError;
 
 use crate::format::ArchiveFormat;
 
