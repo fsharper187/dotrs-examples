@@ -1,0 +1,49 @@
+[package]
+name = "dotrs-fc-step1"
+version = "0.1.0"
+edition = "2024"
+autotests = false
+
+[features]
+default = ["standalone"]
+standalone = ["dotrs/standalone-runtime", "dotrs/fs", "dotrs/process"]
+
+[lib]
+name = "dotrs_fc_step1"
+path = "src/lib.rs"
+test = false
+doctest = false
+bench = false
+
+[[bin]]
+name = "dotrs-fc-step1"
+path = "src/main.rs"
+required-features = ["standalone"]
+test = false
+doctest = false
+bench = false
+
+[[test]]
+name = "main"
+path = "tests/main.rs"
+required-features = ["standalone"]
+harness = false
+
+[profile.dev]
+panic = "abort"
+debug = false
+
+[profile.test]
+debug = false
+
+[profile.release]
+panic = "abort"
+debug = false
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = "symbols"
+
+[dependencies]
+dotrs = { path = "../../../dotrs/crates/dotrs", default-features = false }
+dotrs_fc_core = { package = "dotrs-fc-core", path = "../dotrs-fc-core", default-features = false }
