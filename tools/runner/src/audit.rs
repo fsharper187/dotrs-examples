@@ -5,7 +5,9 @@ use dotrs::System::Console;
 use dotrs::System::Diagnostics::{ProcessStartInfo, Stdio};
 use dotrs::System::IO::{File, PathBuf};
 
-const FORBIDDEN_LINK_TOKENS: [&str; 6] = [
+use crate::LinkAuditPolicy;
+
+const FORBIDDEN_OFFLINE_TOKENS: [&str; 6] = [
     "ws2_32",
     "secur32",
     "crypt32",
@@ -13,6 +15,9 @@ const FORBIDDEN_LINK_TOKENS: [&str; 6] = [
     "libssl",
     "libcrypto",
 ];
+
+const FORBIDDEN_TCP_NO_TLS_WINDOWS_TOKENS: [&str; 5] =
+    ["secur32", "crypt32", "ncrypt", "libssl", "libcrypto"];
 
 fn contains_ignore_ascii_case(haystack: &str, needle: &str) -> bool {
     let h = haystack.as_bytes();
@@ -37,7 +42,13 @@ fn contains_ignore_ascii_case(haystack: &str, needle: &str) -> bool {
     false
 }
 
-fn check_forbidden_libs(label: &str, bin_name: &str, libs: &[String]) -> Result<(), String> {
+fn check_forbidden_libs(
+    label: &str,
+    bin_name: &str,
+    libs: &[String],
+    forbidden_tokens: &[&str],
+    policy_label: &str,
+) -> Result<(), String> {
     if libs.is_empty() {
         return Err(format!(
             "[{label}] {bin_name}: インポート／NEEDED ライブラリが 1 件も検出されませんでした"
@@ -46,7 +57,7 @@ fn check_forbidden_libs(label: &str, bin_name: &str, libs: &[String]) -> Result<
 
     let mut violations: Vec<String> = Vec::new();
     for lib in libs {
-        for token in FORBIDDEN_LINK_TOKENS {
+        for &token in forbidden_tokens {
             if contains_ignore_ascii_case(lib, token) {
                 violations.push(format!("{lib} (一致トークン: {token})"));
                 break;
@@ -62,13 +73,13 @@ fn check_forbidden_libs(label: &str, bin_name: &str, libs: &[String]) -> Result<
 
     if !violations.is_empty() {
         return Err(format!(
-            "[{label}] {bin_name}: 禁止ネイティブライブラリのリンクが検出されました: {}",
+            "[{label}] {bin_name}: 禁止ネイティブライブラリのリンクが検出されました ({policy_label}): {}",
             violations.join(", ")
         ));
     }
 
     Console::write_line(&format!(
-        "[{label}] [PASS] Native Link Audit: 禁止ライブラリ 0 件"
+        "[{label}] [PASS] Native Link Audit ({policy_label}): 禁止ライブラリ 0 件"
     ));
     Ok(())
 }
@@ -155,6 +166,7 @@ pub fn audit_windows_pe(
     label: &str,
     bin_name: &str,
     bin_path: &PathBuf,
+    policy: LinkAuditPolicy,
 ) -> Result<Vec<String>, String> {
     let tool = resolve_llvm_readobj();
     let out = ProcessStartInfo::new(&tool)
@@ -178,7 +190,14 @@ pub fn audit_windows_pe(
 
     let stdout = String::from_utf8_lossy(&out.stdout);
     let libs = parse_coff_imports(&stdout);
-    check_forbidden_libs(label, bin_name, &libs)?;
+    let (tokens, policy_label): (&[&str], &str) = match policy {
+        LinkAuditPolicy::OfflineZeroNet => (&FORBIDDEN_OFFLINE_TOKENS, "OfflineZeroNet / 禁止6種"),
+        LinkAuditPolicy::TcpNoTls => (
+            &FORBIDDEN_TCP_NO_TLS_WINDOWS_TOKENS,
+            "TcpNoTls Win / TLS・OS暗号5種禁止",
+        ),
+    };
+    check_forbidden_libs(label, bin_name, &libs, tokens, policy_label)?;
     Ok(libs)
 }
 
@@ -187,9 +206,20 @@ pub fn audit_readelf_output(
     label: &str,
     bin_name: &str,
     stdout: &str,
+    policy: LinkAuditPolicy,
 ) -> Result<Vec<String>, String> {
     let libs = parse_readelf_needed(stdout);
-    check_forbidden_libs(label, bin_name, &libs)?;
+    let policy_label = match policy {
+        LinkAuditPolicy::OfflineZeroNet => "OfflineZeroNet / 禁止6種",
+        LinkAuditPolicy::TcpNoTls => "TcpNoTls Linux / 禁止6種",
+    };
+    check_forbidden_libs(
+        label,
+        bin_name,
+        &libs,
+        &FORBIDDEN_OFFLINE_TOKENS,
+        policy_label,
+    )?;
     Ok(libs)
 }
 
@@ -198,6 +228,7 @@ pub fn audit_linux_elf_local(
     label: &str,
     bin_name: &str,
     bin_path: &PathBuf,
+    policy: LinkAuditPolicy,
 ) -> Result<Vec<String>, String> {
     let out = ProcessStartInfo::new("readelf")
         .arg("-d")
@@ -219,5 +250,5 @@ pub fn audit_linux_elf_local(
     }
 
     let stdout = String::from_utf8_lossy(&out.stdout);
-    audit_readelf_output(label, bin_name, &stdout)
+    audit_readelf_output(label, bin_name, &stdout, policy)
 }

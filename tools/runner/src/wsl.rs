@@ -413,9 +413,9 @@ pub fn run_local_sample(
     )?;
 
     let imported_libs = if is_windows {
-        audit_windows_pe(label, sample.bin_name, &sample_bin)?
+        audit_windows_pe(label, sample.bin_name, &sample_bin, sample.link_policy)?
     } else {
-        audit_linux_elf_local(label, sample.bin_name, &sample_bin)?
+        audit_linux_elf_local(label, sample.bin_name, &sample_bin, sample.link_policy)?
     };
 
     Ok(SampleRunMetrics {
@@ -580,7 +580,8 @@ pub fn run_wsl_sample(
         ));
     }
     let audit_stdout = String::from_utf8_lossy(&audit_out.stdout);
-    let imported_libs = audit_readelf_output(label, sample.bin_name, &audit_stdout)?;
+    let imported_libs =
+        audit_readelf_output(label, sample.bin_name, &audit_stdout, sample.link_policy)?;
 
     Ok(SampleRunMetrics {
         env_label: String::from(label),

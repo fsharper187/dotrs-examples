@@ -21,28 +21,47 @@ use crate::wsl::{
     SampleRunMetrics, format_secs, load_wsl_config, run_local_sample, run_wsl_sample,
 };
 
+/// 実行バイナリに対するネイティブライブラリ非リンク監査区分です。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LinkAuditPolicy {
+    /// 非通信サンプル（Windows / Linux とも禁止 6 ライブラリすべて 0 件）。
+    OfflineZeroNet,
+    /// TCP 非 TLS サンプル（Linux は禁止 6 種すべて 0 件、Windows は `ws2_32.dll` のみ許容し残り 5 種 0 件）。
+    TcpNoTls,
+}
+
 /// ランナーが巡回検証する 1 サンプルの定義です。
 pub struct SampleSpec {
     pub name: &'static str,
     pub rel_dir: &'static str,
     pub bin_name: &'static str,
+    pub link_policy: LinkAuditPolicy,
 }
 
-const SAMPLES: [SampleSpec; 3] = [
+const SAMPLES: [SampleSpec; 4] = [
     SampleSpec {
         name: "dotrs-arc",
         rel_dir: "samples/dotrs-arc",
         bin_name: "dotrs-arc",
+        link_policy: LinkAuditPolicy::OfflineZeroNet,
     },
     SampleSpec {
         name: "dotrs-snake",
         rel_dir: "samples/dotrs-snake",
         bin_name: "dotrs-snake",
+        link_policy: LinkAuditPolicy::OfflineZeroNet,
     },
     SampleSpec {
         name: "dotrs-tetris",
         rel_dir: "samples/dotrs-tetris",
         bin_name: "dotrs-tetris",
+        link_policy: LinkAuditPolicy::OfflineZeroNet,
+    },
+    SampleSpec {
+        name: "dotrs-coin",
+        rel_dir: "samples/dotrs-coin",
+        bin_name: "dotrs-coin",
+        link_policy: LinkAuditPolicy::TcpNoTls,
     },
 ];
 
@@ -95,8 +114,26 @@ fn print_summary(results: &[SampleRunMetrics]) {
     Console::write_line("すべてのサンプル検証・非リンク監査が正常に完了しました！");
 }
 
+fn select_samples() -> Result<Vec<&'static SampleSpec>, String> {
+    let filters: Vec<String> = Environment::args().into_iter().skip(1).collect();
+    if filters.is_empty() {
+        return Ok(SAMPLES.iter().collect());
+    }
+    let mut selected: Vec<&'static SampleSpec> = Vec::new();
+    for name in &filters {
+        let Some(spec) = SAMPLES.iter().find(|s| s.name == name.as_str()) else {
+            return Err(format!("未知のサンプル名が指定されました: {name}"));
+        };
+        if !selected.iter().any(|s| s.name == spec.name) {
+            selected.push(spec);
+        }
+    }
+    Ok(selected)
+}
+
 fn run_all() -> Result<(), String> {
     let repo_root = resolve_repo_root()?;
+    let selected = select_samples()?;
     let mut results: Vec<SampleRunMetrics> = Vec::new();
 
     if Environment::is_windows() {
@@ -104,7 +141,7 @@ fn run_all() -> Result<(), String> {
         let deb_label = format!("WSL Debian glibc ({})", cfg.primary_distro);
         let alp_label = format!("WSL Alpine musl ({})", cfg.musl_distro);
 
-        for sample in &SAMPLES {
+        for sample in selected {
             Console::write_line(&format!(
                 "\n=== [Stage 1/3] Windows MSVC / {} ===",
                 sample.name
@@ -136,7 +173,7 @@ fn run_all() -> Result<(), String> {
             )?);
         }
     } else {
-        for sample in &SAMPLES {
+        for sample in selected {
             Console::write_line(&format!("\n=== [Linux Native] {} ===", sample.name));
             results.push(run_local_sample("Linux Native", &repo_root, sample, false)?);
         }
