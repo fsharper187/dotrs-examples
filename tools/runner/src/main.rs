@@ -28,7 +28,7 @@ pub struct SampleSpec {
     pub bin_name: &'static str,
 }
 
-const SAMPLES: [SampleSpec; 2] = [
+const SAMPLES: [SampleSpec; 3] = [
     SampleSpec {
         name: "dotrs-arc",
         rel_dir: "samples/dotrs-arc",
@@ -38,6 +38,11 @@ const SAMPLES: [SampleSpec; 2] = [
         name: "dotrs-snake",
         rel_dir: "samples/dotrs-snake",
         bin_name: "dotrs-snake",
+    },
+    SampleSpec {
+        name: "dotrs-tetris",
+        rel_dir: "samples/dotrs-tetris",
+        bin_name: "dotrs-tetris",
     },
 ];
 
