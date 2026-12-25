@@ -42,6 +42,21 @@ Windows（MSVC）および Linux（Debian `glibc` / Alpine `musl`）の 3 環境
 
 ## 操作コマンド例
 
+### Mainnet クイックスタート（同梱 `mainnet-bootstrap.dccb` のインポート）
+
+リポジトリおよび GitHub Releases 配布アーカイブに同梱されている `mainnet-bootstrap.dccb` をインポートすると、公式 `Mainnet` の創設チェックポイント（`height=2602`）まで全コンセンサス検証付きで即座に同期できます。
+
+```sh
+# 1. Mainnet ノードを起動（既定で network=mainnet, chain_id=1）
+dotrs-coin node --listen 127.0.0.1:9735 --storage hybrid --data-dir ./mainnet-data
+
+# 2. 創設チェックポイント (height=2602) までの検証付きチェーンバンドルを取り込み
+dotrs-coin import-chain --rpc 127.0.0.1:9735 --in ./mainnet-bootstrap.dccb
+
+# 3. 同期状態の確認（height=2602, tip=0000301d... になれば準備完了）
+dotrs-coin status --rpc 127.0.0.1:9735
+```
+
 ### 1. 一発統合実演（`demo`）
 
 ```sh

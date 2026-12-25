@@ -11,7 +11,7 @@ use crate::audit::{audit_linux_elf_local, audit_readelf_output, audit_windows_pe
 
 const DEFAULT_DEBIAN_DISTRO: &str = "dotrs-debian";
 const DEFAULT_ALPINE_DISTRO: &str = "dotrs-alpine";
-const WSL_TARGET_ROOT: &str = "/home/dotrs/.cache/dotrs-examples-target";
+pub(crate) const WSL_TARGET_ROOT: &str = "/home/dotrs/.cache/dotrs-examples-target";
 
 /// 1 サンプル×1 環境の計測・検証結果です。
 pub struct SampleRunMetrics {
@@ -71,7 +71,7 @@ pub fn windows_path_to_wsl(win_path: &str) -> String {
     clean.replace('\\', "/")
 }
 
-fn shell_single_quote(s: &str) -> String {
+pub(crate) fn shell_single_quote(s: &str) -> String {
     format!("'{}'", s.replace('\'', "'\"'\"'"))
 }
 
@@ -429,7 +429,7 @@ pub fn run_local_sample(
     })
 }
 
-fn wsl_run_sh(
+pub(crate) fn wsl_run_sh(
     distro: &str,
     script: &str,
 ) -> Result<dotrs::System::Diagnostics::ProcessOutput, String> {

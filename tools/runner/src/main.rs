@@ -7,7 +7,9 @@
 
 extern crate alloc;
 
+mod archive;
 mod audit;
+mod package;
 mod wsl;
 
 use alloc::format;
@@ -114,13 +116,12 @@ fn print_summary(results: &[SampleRunMetrics]) {
     Console::write_line("すべてのサンプル検証・非リンク監査が正常に完了しました！");
 }
 
-fn select_samples() -> Result<Vec<&'static SampleSpec>, String> {
-    let filters: Vec<String> = Environment::args().into_iter().skip(1).collect();
+fn select_samples(filters: &[String]) -> Result<Vec<&'static SampleSpec>, String> {
     if filters.is_empty() {
         return Ok(SAMPLES.iter().collect());
     }
     let mut selected: Vec<&'static SampleSpec> = Vec::new();
-    for name in &filters {
+    for name in filters {
         let Some(spec) = SAMPLES.iter().find(|s| s.name == name.as_str()) else {
             return Err(format!("未知のサンプル名が指定されました: {name}"));
         };
@@ -132,8 +133,26 @@ fn select_samples() -> Result<Vec<&'static SampleSpec>, String> {
 }
 
 fn run_all() -> Result<(), String> {
+    let raw_args: Vec<String> = Environment::args().into_iter().skip(1).collect();
+    if let Some(first) = raw_args.first()
+        && first == "--package-release"
+    {
+        let rest: &[String] = match raw_args.get(1..) {
+            Some(slice) => slice,
+            None => &[],
+        };
+        let opts = package::parse_package_args(rest)?;
+        if opts.show_help {
+            Console::write(package::package_help_text());
+            return Ok(());
+        }
+        let repo_root = resolve_repo_root()?;
+        let selected = select_samples(&opts.sample_filters)?;
+        return package::run_package_release(&repo_root, &selected, &opts);
+    }
+
     let repo_root = resolve_repo_root()?;
-    let selected = select_samples()?;
+    let selected = select_samples(&raw_args)?;
     let mut results: Vec<SampleRunMetrics> = Vec::new();
 
     if Environment::is_windows() {

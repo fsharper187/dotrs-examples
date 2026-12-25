@@ -1,12 +1,12 @@
 # dotrs-examples
 
-[`dotrs`](https://github.com/fsharper187/dotrs) v1.2（外部クレート依存ゼロ・`#![no_std]` + `alloc` の Rust 独自標準ライブラリ）を用いた、実用サンプルアプリケーション集リポジトリです。
+[`dotrs`](https://github.com/fsharper187/dotrs) v1.3（外部クレート依存ゼロ・`#![no_std]` + `alloc` の Rust 独自標準ライブラリ）を用いた、実用サンプルアプリケーション集リポジトリです。
 
 ## 設計方針：「1 サンプル ＝ 1 自己完結フォルダ」
 
 閲覧しやすさ・フォルダ単位での再利用性・および将来追加されるサンプル間での Cargo Feature 混線（Feature Unification）防止のため、ルートに単一の Cargo `[workspace]` を配置せず、**各 `samples/<name>/` を完全に独立した自己完結クレート**として管理しています。
 
-- **外部クレート依存ゼロ ＆ `#![no_std]`：** `core` / `alloc` およびローカルの `dotrs` v1.2 単一依存のみで構築。
+- **外部クレート依存ゼロ ＆ `#![no_std]`：** `core` / `alloc` およびローカルの `dotrs` 単一依存のみで構築。
 - **`#![forbid(unsafe_code)]`・OS 条件分岐ゼロ・完全 Panic-Free：** サンプル本体・同梱 E2E テスト・計測ランナーの全クレートで遵守。
 - **OS リンク最小化監査：** 各サンプルの実行バイナリ本体に不要な通信・TLS ライブラリ（`ws2_32.dll`, `secur32.dll`, `crypt32.dll`, `ncrypt.dll`, `libssl`, `libcrypto`）がリンクされていないことを 3 環境すべてで機械検証。
 - **フォルダ単体コピー可能：** `samples/<name>/` だけを別ディレクトリへコピーし、`Cargo.toml` のローカル `path` を調整するだけでそのまま単体ビルド・`cargo test` が通ります。
@@ -16,6 +16,19 @@
 | サンプル | フォルダ | 概要 |
 | :--- | :--- | :--- |
 | **`dotrs-arc`** | [`samples/dotrs-arc`](./samples/dotrs-arc/README.md) | 自己完結型 CLI 統合圧縮・解凍ツール（`.zip` [Stored/Deflate/Zstd・`--legacy-jp`] / `.tar` / `.tar.gz` / `.tar.zst` / `.gz` / `.zst`・NFD 3 モード・FastCover 辞書学習・Zip Slip / クォータ防御・同梱 E2E テスト） |
+| **`dotrs-snake`** | [`samples/dotrs-snake`](./samples/dotrs-snake/README.md) | 仕様駆動＋DDD 値オブジェクト設計のターミナル スネークゲーム（非通信最小構成・ANSI/ASCII 描画・決定論的ヘッドレス実行・同梱 E2E テスト） |
+| **`dotrs-tetris`** | [`samples/dotrs-tetris`](./samples/dotrs-tetris/README.md) | 仕様駆動＋DDD 値オブジェクト設計のモダン・テトリス（非通信最小構成・7-Bag・SRS 壁蹴り・T-Spin・Marathon/Sprint・同梱 E2E テスト） |
+| **`dotrs-coin`** | [`samples/dotrs-coin`](./samples/dotrs-coin/README.md) | 耐量子ネイティブ P2P ミニブロックチェーン（`ML-DSA-44` / `SLH-DSA-SHA2-128f` / ハイブリッド署名・3 バイナリストレージ・創設チェックポイント `mainnet-bootstrap.dccb` 同梱） |
+
+## ビルド済み実行ファイルのダウンロード（GitHub Releases）
+
+Rust 環境が手元になくても、[GitHub Releases](https://github.com/fsharper187/dotrs-examples/releases) からサンプル × OS 別の配布アーカイブをダウンロードしてそのまま実行できます。
+
+- **Windows (`x86_64-pc-windows-msvc`):** `<sample>-<tag>-x86_64-pc-windows-msvc.zip`
+- **Linux glibc (`x86_64-unknown-linux-gnu`):** `<sample>-<tag>-x86_64-unknown-linux-gnu.tar.gz`
+- **Linux musl (`x86_64-unknown-linux-musl`):** `<sample>-<tag>-x86_64-unknown-linux-musl.tar.gz`
+- **`dotrs-coin` ブートストラップデータ:** `mainnet-bootstrap.dccb`（`dotrs-coin` の各アーカイブ内に同梱されているほか、リポジトリ内の [`samples/dotrs-coin/mainnet-bootstrap.dccb`](./samples/dotrs-coin/mainnet-bootstrap.dccb) および Releases 単体アセットからも取得できます）
+- **整合性検証:** `SHA256SUMS.txt` を用いて全配布ファイルの SHA-256 ハッシュを検証できます。
 
 ## ビルド・テスト・監査の実行方法
 
@@ -25,6 +38,14 @@ Windows (MSVC) および WSL2 上の 2 種類の Linux 環境（`dotrs-debian` [
 
 ```sh
 cargo test-all
+```
+
+### リリース配布用アーカイブ一括生成（GitHub Releases 用）
+
+Windows ホスト上から全 4 サンプル × 全 3 環境の `--release` ビルド・禁止ネイティブライブラリ非リンク監査・OS 別アーカイブ（`.zip` / `.tar.gz`）・`mainnet-bootstrap.dccb`・`SHA256SUMS.txt` を `target/release-dist/<TAG>/` へ一括生成します。
+
+```sh
+cargo package-release --tag v0.1.0
 ```
 
 ### 個別サンプルを単体でビルド・テスト
