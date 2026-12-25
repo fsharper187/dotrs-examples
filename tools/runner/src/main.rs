@@ -28,11 +28,18 @@ pub struct SampleSpec {
     pub bin_name: &'static str,
 }
 
-const SAMPLES: [SampleSpec; 1] = [SampleSpec {
-    name: "dotrs-arc",
-    rel_dir: "samples/dotrs-arc",
-    bin_name: "dotrs-arc",
-}];
+const SAMPLES: [SampleSpec; 2] = [
+    SampleSpec {
+        name: "dotrs-arc",
+        rel_dir: "samples/dotrs-arc",
+        bin_name: "dotrs-arc",
+    },
+    SampleSpec {
+        name: "dotrs-snake",
+        rel_dir: "samples/dotrs-snake",
+        bin_name: "dotrs-snake",
+    },
+];
 
 fn search_repo_root(start: Path<'_>) -> Option<PathBuf> {
     let mut cur: Option<Path<'_>> = Some(start);
