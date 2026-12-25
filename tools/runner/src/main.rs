@@ -40,7 +40,7 @@ pub struct SampleSpec {
     pub link_policy: LinkAuditPolicy,
 }
 
-const SAMPLES: [SampleSpec; 4] = [
+const SAMPLES: [SampleSpec; 5] = [
     SampleSpec {
         name: "dotrs-arc",
         rel_dir: "samples/dotrs-arc",
@@ -64,6 +64,12 @@ const SAMPLES: [SampleSpec; 4] = [
         rel_dir: "samples/dotrs-coin",
         bin_name: "dotrs-coin",
         link_policy: LinkAuditPolicy::TcpNoTls,
+    },
+    SampleSpec {
+        name: "dotrs-fc-core",
+        rel_dir: "samples/dotrs-fc-core",
+        bin_name: "dotrs-fc-core",
+        link_policy: LinkAuditPolicy::OfflineZeroNet,
     },
 ];
 
