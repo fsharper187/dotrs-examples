@@ -214,6 +214,14 @@ impl PpuMask {
         (self.0 & Self::SHOW_BG_LEFT8) != 0
     }
 
+    pub const fn show_sprites(self) -> bool {
+        (self.0 & Self::SHOW_SPRITES) != 0
+    }
+
+    pub const fn show_sprites_left8(self) -> bool {
+        (self.0 & Self::SHOW_SPRITES_LEFT8) != 0
+    }
+
     pub const fn rendering_enabled(self) -> bool {
         (self.0 & (Self::SHOW_BG | Self::SHOW_SPRITES)) != 0
     }

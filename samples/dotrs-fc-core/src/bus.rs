@@ -13,6 +13,8 @@ pub trait PeripheralBus {
     fn apu_io_write(&mut self, addr: CpuAddr, val: u8);
 
     fn write_oam_dma_byte(&mut self, offset: u8, val: u8);
+    fn on_cpu_bus_sample(&mut self, _val: u8) {}
+    fn on_oam_dma(&mut self, _page: u8, _stall_cycles: u64) {}
     fn on_cpu_cycles(&mut self, cycles: u8);
     fn take_nmi(&mut self) -> bool;
     fn irq_level(&self) -> bool;
@@ -170,7 +172,7 @@ impl<P: PeripheralBus> SystemBus<P> {
     /// 周辺機器副作用を含む実バス読み取りです。
     pub fn read(&mut self, addr: CpuAddr) -> u8 {
         let raw = addr.raw();
-        if raw <= CpuAddr::WRAM_END {
+        let val = if raw <= CpuAddr::WRAM_END {
             self.wram.read(addr.wram_offset())
         } else if raw <= CpuAddr::PPU_REG_END {
             self.peripherals.ppu_read(addr.ppu_reg_index())
@@ -178,11 +180,14 @@ impl<P: PeripheralBus> SystemBus<P> {
             self.peripherals.apu_io_read(addr)
         } else {
             self.cartridge.cpu_read(addr).unwrap_or(0)
-        }
+        };
+        self.peripherals.on_cpu_bus_sample(val);
+        val
     }
 
     /// 64KB バスへの書き込みを行います（`$4014` は OAM DMA 転送とストール記録を起動）。
     pub fn write(&mut self, addr: CpuAddr, val: u8) {
+        self.peripherals.on_cpu_bus_sample(val);
         let raw = addr.raw();
         if raw <= CpuAddr::WRAM_END {
             self.wram.write(addr.wram_offset(), val);
@@ -210,6 +215,7 @@ impl<P: PeripheralBus> SystemBus<P> {
             0
         };
         let stall = CpuCycle::OAM_DMA_BASE_CYCLES.saturating_add(penalty);
+        self.peripherals.on_oam_dma(page, stall);
         self.pending_dma_stall = self.pending_dma_stall.saturating_add(stall);
         self.advance_cpu_cycles(stall);
     }

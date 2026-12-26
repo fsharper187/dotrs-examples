@@ -297,11 +297,20 @@ impl Cpu {
             0
         };
 
-        self.execute_mnemonic(bus, info.mnemonic, info.mode, opnd, &mut extra_cycles);
+        let mut pre_advanced: u64 = 0;
+        self.execute_mnemonic(
+            bus,
+            info.mnemonic,
+            info.mode,
+            opnd,
+            &mut extra_cycles,
+            &mut pre_advanced,
+        );
 
         let stall = bus.take_dma_stall_cycles().raw();
         let inst_cycles = (info.base_cycles as u64).saturating_add(extra_cycles);
-        bus.advance_cpu_cycles(inst_cycles);
+        let remaining = inst_cycles.saturating_sub(pre_advanced);
+        bus.advance_cpu_cycles(remaining);
         let total = inst_cycles.saturating_add(stall);
         self.cycles = self.cycles.saturating_add(total);
 
@@ -311,6 +320,19 @@ impl Cpu {
         }
     }
 
+    fn rmw_write<P: PeripheralBus>(
+        bus: &mut SystemBus<P>,
+        eff: CpuAddr,
+        old_val: u8,
+        new_val: u8,
+        pre_advanced: &mut u64,
+    ) {
+        bus.write(eff, old_val);
+        bus.advance_cpu_cycles(1);
+        *pre_advanced = pre_advanced.saturating_add(1);
+        bus.write(eff, new_val);
+    }
+
     fn execute_mnemonic<P: PeripheralBus>(
         &mut self,
         bus: &mut SystemBus<P>,
@@ -318,6 +340,7 @@ impl Cpu {
         mode: AddrMode,
         opnd: ResolvedOperand,
         extra_cycles: &mut u64,
+        pre_advanced: &mut u64,
     ) {
         use Mnemonic::*;
         let eff = opnd.eff;
@@ -337,7 +360,7 @@ impl Cpu {
                 } else {
                     let v = bus.read(eff);
                     let r = cpu_alu::asl_val(&mut self.regs, v);
-                    bus.write(eff, r);
+                    Self::rmw_write(bus, eff, v, r, pre_advanced);
                 }
             }
             Bcc => *extra_cycles = self.exec_branch(bus.read(eff), !self.regs.p.carry()),
@@ -381,7 +404,7 @@ impl Cpu {
             Dec => {
                 let v = bus.read(eff);
                 let r = cpu_alu::dec_val(&mut self.regs, v);
-                bus.write(eff, r);
+                Self::rmw_write(bus, eff, v, r, pre_advanced);
             }
             Dex => {
                 self.regs.x = self.regs.x.wrapping_sub(1);
@@ -398,7 +421,7 @@ impl Cpu {
             Inc => {
                 let v = bus.read(eff);
                 let r = cpu_alu::inc_val(&mut self.regs, v);
-                bus.write(eff, r);
+                Self::rmw_write(bus, eff, v, r, pre_advanced);
             }
             Inx => {
                 self.regs.x = self.regs.x.wrapping_add(1);
@@ -436,7 +459,7 @@ impl Cpu {
                 } else {
                     let v = bus.read(eff);
                     let r = cpu_alu::lsr_val(&mut self.regs, v);
-                    bus.write(eff, r);
+                    Self::rmw_write(bus, eff, v, r, pre_advanced);
                 }
             }
             Nop => {
@@ -466,7 +489,7 @@ impl Cpu {
                 } else {
                     let v = bus.read(eff);
                     let r = cpu_alu::rol_val(&mut self.regs, v);
-                    bus.write(eff, r);
+                    Self::rmw_write(bus, eff, v, r, pre_advanced);
                 }
             }
             Ror => {
@@ -476,7 +499,7 @@ impl Cpu {
                 } else {
                     let v = bus.read(eff);
                     let r = cpu_alu::ror_val(&mut self.regs, v);
-                    bus.write(eff, r);
+                    Self::rmw_write(bus, eff, v, r, pre_advanced);
                 }
             }
             Rti => {
@@ -538,12 +561,12 @@ impl Cpu {
             Dcp => {
                 let v = bus.read(eff);
                 let r = cpu_alu::dcp(&mut self.regs, v);
-                bus.write(eff, r);
+                Self::rmw_write(bus, eff, v, r, pre_advanced);
             }
             Isb => {
                 let v = bus.read(eff);
                 let r = cpu_alu::isb(&mut self.regs, v);
-                bus.write(eff, r);
+                Self::rmw_write(bus, eff, v, r, pre_advanced);
             }
             Jam => {}
             Las => {
@@ -557,12 +580,12 @@ impl Cpu {
             Rla => {
                 let v = bus.read(eff);
                 let r = cpu_alu::rla(&mut self.regs, v);
-                bus.write(eff, r);
+                Self::rmw_write(bus, eff, v, r, pre_advanced);
             }
             Rra => {
                 let v = bus.read(eff);
                 let r = cpu_alu::rra(&mut self.regs, v);
-                bus.write(eff, r);
+                Self::rmw_write(bus, eff, v, r, pre_advanced);
             }
             Sax => bus.write(eff, self.regs.a & self.regs.x),
             Sha => {
@@ -581,12 +604,12 @@ impl Cpu {
             Slo => {
                 let v = bus.read(eff);
                 let r = cpu_alu::slo(&mut self.regs, v);
-                bus.write(eff, r);
+                Self::rmw_write(bus, eff, v, r, pre_advanced);
             }
             Sre => {
                 let v = bus.read(eff);
                 let r = cpu_alu::sre(&mut self.regs, v);
-                bus.write(eff, r);
+                Self::rmw_write(bus, eff, v, r, pre_advanced);
             }
             Tas => {
                 self.regs.sp = self.regs.a & self.regs.x;

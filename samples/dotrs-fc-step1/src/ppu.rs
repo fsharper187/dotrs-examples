@@ -183,25 +183,34 @@ impl Ppu {
         self.advance_counters(scanline, dot)
     }
 
-    fn emit_visible_pixel(&mut self, px: usize, py: usize) {
+    /// 現在のシフト前 BG ピクセル `(palette_idx, color)` を取得します。
+    /// BG 非表示・左端 8px クリップ・透明色の場合は `(0, 0)` を返します。
+    pub const fn sample_bg_pixel(&self, px: usize) -> (u8, u8) {
         let mask = self.regs.mask;
         let show_bg_here =
             mask.show_bg() && (px >= ScreenGeometry::LEFT_CLIP_PIXELS || mask.show_bg_left8());
+        if !show_bg_here {
+            return (0, 0);
+        }
+        let bit = PpuMemoryMap::SHIFT_TOP_BIT
+            .saturating_sub(self.regs.loopy.x & LoopyRegisters::FINE_X_MASK);
+        let p0 = ((self.bg_shift_pat_lo >> bit) & 1) as u8;
+        let p1 = ((self.bg_shift_pat_hi >> bit) & 1) as u8;
+        let pixel_pat = (p1 << 1) | p0;
+        if pixel_pat == PpuMemoryMap::PIXEL_PAT_ZERO {
+            return (0, 0);
+        }
+        let a0 = ((self.bg_shift_attr_lo >> bit) & 1) as u8;
+        let a1 = ((self.bg_shift_attr_hi >> bit) & 1) as u8;
+        ((a1 << 1) | a0, pixel_pat)
+    }
 
-        let palette_offset = if show_bg_here {
-            let bit = PpuMemoryMap::SHIFT_TOP_BIT
-                .saturating_sub(self.regs.loopy.x & LoopyRegisters::FINE_X_MASK);
-            let p0 = ((self.bg_shift_pat_lo >> bit) & 1) as u8;
-            let p1 = ((self.bg_shift_pat_hi >> bit) & 1) as u8;
-            let pixel_pat = (p1 << 1) | p0;
-            if pixel_pat == PpuMemoryMap::PIXEL_PAT_ZERO {
-                0usize
-            } else {
-                let a0 = ((self.bg_shift_attr_lo >> bit) & 1) as u8;
-                let a1 = ((self.bg_shift_attr_hi >> bit) & 1) as u8;
-                let palette_idx = (a1 << 1) | a0;
-                ((palette_idx << PpuMemoryMap::PALETTE_INDEX_SHIFT) | pixel_pat) as usize
-            }
+    fn emit_visible_pixel(&mut self, px: usize, py: usize) {
+        let mask = self.regs.mask;
+        let (palette_idx, pixel_pat) = self.sample_bg_pixel(px);
+
+        let palette_offset = if pixel_pat != PpuMemoryMap::PIXEL_PAT_ZERO {
+            ((palette_idx << PpuMemoryMap::PALETTE_INDEX_SHIFT) | pixel_pat) as usize
         } else if !mask.rendering_enabled()
             && self.regs.loopy.vram_addr() >= PpuMemoryMap::PALETTE_START
         {
