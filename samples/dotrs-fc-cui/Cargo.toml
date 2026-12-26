@@ -1,0 +1,48 @@
+[package]
+name = "dotrs-fc-cui"
+version = "0.1.0"
+edition = "2024"
+autotests = false
+
+[features]
+default = ["standalone"]
+standalone = ["dotrs/standalone-runtime", "dotrs/fs", "dotrs/process"]
+
+[lib]
+name = "dotrs_fc_cui"
+path = "src/lib.rs"
+test = false
+doctest = false
+bench = false
+
+[[bin]]
+name = "dotrs-fc-cui"
+path = "src/main.rs"
+required-features = ["standalone"]
+test = false
+doctest = false
+bench = false
+
+[[test]]
+name = "main"
+path = "tests/main.rs"
+required-features = ["standalone"]
+harness = false
+
+[profile.dev]
+panic = "abort"
+debug = false
+
+[profile.test]
+debug = false
+
+[profile.release]
+panic = "abort"
+debug = false
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = "symbols"
+
+[dependencies]
+dotrs = { path = "../../../dotrs/crates/dotrs", default-features = false }
