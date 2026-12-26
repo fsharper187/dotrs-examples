@@ -9,7 +9,7 @@
 - **外部クレート依存ゼロ ＆ `#![no_std]`：** `core` / `alloc` およびローカルの `dotrs` 単一依存のみで構築。
 - **`#![forbid(unsafe_code)]`・OS 条件分岐ゼロ・完全 Panic-Free：** サンプル本体・同梱 E2E テスト・計測ランナーの全クレートで遵守。
 - **OS リンク最小化監査：** 各サンプルの実行バイナリ本体に不要な通信・TLS ライブラリ（`ws2_32.dll`, `secur32.dll`, `crypt32.dll`, `ncrypt.dll`, `libssl`, `libcrypto`）がリンクされていないことを 3 環境すべてで機械検証。
-- **フォルダ単体コピー可能：** `samples/<name>/` だけを別ディレクトリへコピーし、`Cargo.toml` のローカル `path` を調整するだけでそのまま単体ビルド・`cargo test` が通ります。
+- **フォルダ単体コピー可能：** 段階分割サンプル（`dotrs-fc-step1` / `dotrs-fc-step2`）を除く各完成サンプルは、`samples/<name>/` だけを別ディレクトリへコピーし、`Cargo.toml` のローカル `path` を調整するだけでそのまま単体ビルド・`cargo test` が通ります。
 
 ## 収録サンプル一覧
 
@@ -19,6 +19,10 @@
 | **`dotrs-snake`** | [`samples/dotrs-snake`](./samples/dotrs-snake/README.md) | 仕様駆動＋DDD 値オブジェクト設計のターミナル スネークゲーム（非通信最小構成・ANSI/ASCII 描画・決定論的ヘッドレス実行・同梱 E2E テスト） |
 | **`dotrs-tetris`** | [`samples/dotrs-tetris`](./samples/dotrs-tetris/README.md) | 仕様駆動＋DDD 値オブジェクト設計のモダン・テトリス（非通信最小構成・7-Bag・SRS 壁蹴り・T-Spin・Marathon/Sprint・同梱 E2E テスト） |
 | **`dotrs-coin`** | [`samples/dotrs-coin`](./samples/dotrs-coin/README.md) | 耐量子ネイティブ P2P ミニブロックチェーン（`ML-DSA-44` / `SLH-DSA-SHA2-128f` / ハイブリッド署名・3 バイナリストレージ・創設チェックポイント `mainnet-bootstrap.dccb` 同梱） |
+| **`dotrs-fc-cui`** | [`samples/dotrs-fc-cui`](./samples/dotrs-fc-cui/README.md) | 単一自己完結型 256×240 フル解像度 CUI ファミリーコンピュータ（NES）エミュレータ（Ricoh RP2A03 全 256 命令・RP2C02 ドット同期 PPU・RP2A03 5ch APU＆RIFF WAV 録音・主要 5 マッパー［NROM / MMC1 / UxROM / CNROM / MMC3］・`.sav` / `.state` 永続化・同梱 E2E テスト） |
+| **`dotrs-text-sample`** | [`samples/dotrs-text-sample`](./samples/dotrs-text-sample/README.md) | 自己完結型テキスト・構造化データ処理 CLI（TOML / YAML / JSON・NDJSON / XML / CSV / KeyValue の 6 形式相互変換・無損失編集・2 軸独立改行制御・13 種文字コード変換・XXE 遮断付き XPath・線形時間 PikeVM 正規表現・同梱 E2E テスト） |
+
+> **補足（段階実装サンプルについて）：** リポジトリにはファミリーコンピュータ（NES）エミュレータの段階実装サンプル（[`samples/dotrs-fc-core`](./samples/dotrs-fc-core/README.md)・[`samples/dotrs-fc-step1`](./samples/dotrs-fc-step1/README.md)・[`samples/dotrs-fc-step2`](./samples/dotrs-fc-step2/README.md)）も収録しており、`cargo test-all` の検証対象に含まれています。GitHub Releases のバイナリ配布対象は、完成版の `dotrs-fc-cui` を含む上記 6 サンプルです。
 
 ## ビルド済み実行ファイルのダウンロード（GitHub Releases）
 
@@ -42,10 +46,10 @@ cargo test-all
 
 ### リリース配布用アーカイブ一括生成（GitHub Releases 用）
 
-Windows ホスト上から全 4 サンプル × 全 3 環境の `--release` ビルド・禁止ネイティブライブラリ非リンク監査・OS 別アーカイブ（`.zip` / `.tar.gz`）・`mainnet-bootstrap.dccb`・`SHA256SUMS.txt` を `target/release-dist/<TAG>/` へ一括生成します。
+Windows ホスト上から配布対象の全 6 サンプル（NES は `dotrs-fc-cui` のみ）× 全 3 環境の `--release` ビルド・禁止ネイティブライブラリ非リンク監査・OS 別アーカイブ（`.zip` / `.tar.gz`）・`mainnet-bootstrap.dccb`・`SHA256SUMS.txt` を `target/release-dist/<TAG>/` へ一括生成します。
 
 ```sh
-cargo package-release --tag v0.1.0
+cargo package-release --tag v0.2.0
 ```
 
 ### 個別サンプルを単体でビルド・テスト
@@ -89,3 +93,4 @@ cargo test
 
 - 本プロジェクトは個人の独立した研究開発プロジェクトであり、Microsoft Corporation とは一切関係ありません（提携、承認、後援、支援等を受けたものではありません）。記載されている `.NET`、`C#`、`Windows` 等の名称は、米国 Microsoft Corporation の米国およびその他の国における登録商標または商標です。
 - 本プロジェクトは Google LLC とも提携・承認等の関係にはありません。記載されている `Gemini` および関連ツール名称は Google LLC の商標です。
+- 本プロジェクトはファミリーコンピュータ（Family Computer）、Nintendo Entertainment System（NES）等の商標権者である任天堂株式会社（Nintendo Co., Ltd.）とは一切関係ありません（提携、承認、後援、支援等を受けたものではありません）。

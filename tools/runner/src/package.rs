@@ -15,7 +15,7 @@ use crate::wsl::{
     wsl_run_sh,
 };
 
-const DEFAULT_RELEASE_TAG: &str = "v0.1.0";
+const DEFAULT_RELEASE_TAG: &str = "v0.2.0";
 const WIN_TRIPLE: &str = "x86_64-pc-windows-msvc";
 const LINUX_GNU_TRIPLE: &str = "x86_64-unknown-linux-gnu";
 const LINUX_MUSL_TRIPLE: &str = "x86_64-unknown-linux-musl";
@@ -101,7 +101,7 @@ pub fn parse_package_args(args: &[String]) -> Result<PackageOptions, String> {
 
 /// `--package-release` のヘルプ文字列を返します。
 pub fn package_help_text() -> &'static str {
-    "使用方法:\n  cargo package-release [--tag <TAG>] [--out-dir <DIR>] [<SAMPLE>...]\n\nオプション:\n  --tag <TAG>       リリースバージョンタグ（既定: v0.1.0）\n  --out-dir <DIR>   配布アセット出力先（既定: target/release-dist/<TAG>）\n  -h, --help        このヘルプを表示\n"
+    "使用方法:\n  cargo package-release [--tag <TAG>] [--out-dir <DIR>] [<SAMPLE>...]\n\nオプション:\n  --tag <TAG>       リリースバージョンタグ（既定: v0.2.0）\n  --out-dir <DIR>   配布アセット出力先（既定: target/release-dist/<TAG>）\n  -h, --help        このヘルプを表示\n"
 }
 
 fn resolve_release_binary_path(sample_dir: &PathBuf, bin_name: &str, exe_ext: &str) -> PathBuf {

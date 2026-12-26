@@ -38,6 +38,8 @@ pub struct SampleSpec {
     pub rel_dir: &'static str,
     pub bin_name: &'static str,
     pub link_policy: LinkAuditPolicy,
+    /// `cargo package-release` でサンプル名省略時に既定の配布対象に含めるかどうか。
+    pub release_default: bool,
 }
 
 const SAMPLES: [SampleSpec; 9] = [
@@ -46,54 +48,63 @@ const SAMPLES: [SampleSpec; 9] = [
         rel_dir: "samples/dotrs-arc",
         bin_name: "dotrs-arc",
         link_policy: LinkAuditPolicy::OfflineZeroNet,
+        release_default: true,
     },
     SampleSpec {
         name: "dotrs-snake",
         rel_dir: "samples/dotrs-snake",
         bin_name: "dotrs-snake",
         link_policy: LinkAuditPolicy::OfflineZeroNet,
+        release_default: true,
     },
     SampleSpec {
         name: "dotrs-tetris",
         rel_dir: "samples/dotrs-tetris",
         bin_name: "dotrs-tetris",
         link_policy: LinkAuditPolicy::OfflineZeroNet,
+        release_default: true,
     },
     SampleSpec {
         name: "dotrs-coin",
         rel_dir: "samples/dotrs-coin",
         bin_name: "dotrs-coin",
         link_policy: LinkAuditPolicy::TcpNoTls,
+        release_default: true,
     },
     SampleSpec {
         name: "dotrs-fc-core",
         rel_dir: "samples/dotrs-fc-core",
         bin_name: "dotrs-fc-core",
         link_policy: LinkAuditPolicy::OfflineZeroNet,
+        release_default: false,
     },
     SampleSpec {
         name: "dotrs-fc-step1",
         rel_dir: "samples/dotrs-fc-step1",
         bin_name: "dotrs-fc-step1",
         link_policy: LinkAuditPolicy::OfflineZeroNet,
+        release_default: false,
     },
     SampleSpec {
         name: "dotrs-fc-step2",
         rel_dir: "samples/dotrs-fc-step2",
         bin_name: "dotrs-fc-step2",
         link_policy: LinkAuditPolicy::OfflineZeroNet,
+        release_default: false,
     },
     SampleSpec {
         name: "dotrs-fc-cui",
         rel_dir: "samples/dotrs-fc-cui",
         bin_name: "dotrs-fc-cui",
         link_policy: LinkAuditPolicy::OfflineZeroNet,
+        release_default: true,
     },
     SampleSpec {
         name: "dotrs-text-sample",
         rel_dir: "samples/dotrs-text-sample",
         bin_name: "dotrs-text-sample",
         link_policy: LinkAuditPolicy::OfflineZeroNet,
+        release_default: true,
     },
 ];
 
@@ -146,9 +157,15 @@ fn print_summary(results: &[SampleRunMetrics]) {
     Console::write_line("すべてのサンプル検証・非リンク監査が正常に完了しました！");
 }
 
-fn select_samples(filters: &[String]) -> Result<Vec<&'static SampleSpec>, String> {
+fn select_samples(
+    filters: &[String],
+    only_release_default: bool,
+) -> Result<Vec<&'static SampleSpec>, String> {
     if filters.is_empty() {
-        return Ok(SAMPLES.iter().collect());
+        return Ok(SAMPLES
+            .iter()
+            .filter(|s| !only_release_default || s.release_default)
+            .collect());
     }
     let mut selected: Vec<&'static SampleSpec> = Vec::new();
     for name in filters {
@@ -177,12 +194,12 @@ fn run_all() -> Result<(), String> {
             return Ok(());
         }
         let repo_root = resolve_repo_root()?;
-        let selected = select_samples(&opts.sample_filters)?;
+        let selected = select_samples(&opts.sample_filters, true)?;
         return package::run_package_release(&repo_root, &selected, &opts);
     }
 
     let repo_root = resolve_repo_root()?;
-    let selected = select_samples(&raw_args)?;
+    let selected = select_samples(&raw_args, false)?;
     let mut results: Vec<SampleRunMetrics> = Vec::new();
 
     if Environment::is_windows() {
